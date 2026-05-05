@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tab &mdash; Nightlife Navigator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:#F0EDE8;font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;background:linear-gradient(to bottom,rgba(8,8,8,.98) 60%,transparent)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:4px;color:#FF4D6D;cursor:pointer}
+.nav-back{background:transparent;border:1px solid #222;border-radius:100px;padding:7px 16px;color:#666;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;display:none;transition:all .15s}
+.nav-back:hover{color:#F0EDE8;border-color:#555}
+.page{display:none;position:relative;z-index:1}
+.page.active{display:block}
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 60px}
+.eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;color:#FF4D6D;text-transform:uppercase;margin-bottom:16px;opacity:0;animation:fadeUp .6s ease forwards .1s}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(68px,13vw,148px);line-height:.9;letter-spacing:2px;margin-bottom:22px;opacity:0;animation:fadeUp .7s ease forwards .2s}
+h1 span{color:#FF4D6D}
+.hero-sub{font-size:16px;color:#888;max-width:440px;line-height:1.75;margin-bottom:24px;opacity:0;animation:fadeUp .7s ease forwards .35s}
+/* MARQUEE */
+.marquee-wrap{width:100%;overflow:hidden;margin-bottom:20px;opacity:0;animation:fadeUp .7s ease forwards .4s}
+.marquee{display:flex;gap:24px;animation:marquee 28s linear infinite;white-space:nowrap}
+.marquee span{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:#2a2a28;text-transform:uppercase}
+.marquee span.lit{color:#FF4D6D}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* MODE TOGGLE */
+.mode-toggle{display:flex;gap:8px;justify-content:center;margin-bottom:20px;opacity:0;animation:fadeUp .7s ease forwards .42s}
+.mode-btn{font-size:12px;padding:8px 20px;border-radius:100px;border:1px solid #222;color:#555;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.mode-btn:hover{color:#888;border-color:#444}
+.mode-btn.active{background:#FF4D6D;color:#fff;border-color:#FF4D6D}
+/* MOOD PLANNER */
+.mood-section{width:100%;max-width:680px;opacity:0;animation:fadeUp .7s ease forwards .48s}
+.mood-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:#444;text-transform:uppercase;text-align:center;margin-bottom:14px}
+.mood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:500px){.mood-grid{grid-template-columns:repeat(2,1fr)}}
+.mood-card{background:#111;border:1px solid #1a1a18;border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer;transition:all .15s}
+.mood-card:hover{border-color:#333;background:#141414}
+.mood-card.sel{border-color:#FF4D6D;background:#FF4D6D12}
+.mood-emoji{font-size:26px;margin-bottom:6px;pointer-events:none}
+.mood-name{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;color:#F0EDE8;margin-bottom:3px;pointer-events:none}
+.mood-desc{font-size:10px;color:#444;line-height:1.4;pointer-events:none}
+.mood-city-row{margin-top:14px}
+.mood-city-sel{width:100%;background:#111;border:1px solid #222;border-radius:10px;padding:11px 14px;color:#F0EDE8;font-family:'DM Sans',sans-serif;font-size:14px;outline:none}
+.mood-go{width:100%;background:#FF4D6D;color:#fff;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:10px;transition:opacity .2s;display:none}
+.mood-go:hover{opacity:.88}
+/* PROMPT INPUT */
+.input-container{width:100%;max-width:680px;opacity:0;animation:fadeUp .7s ease forwards .5s}
+.input-box{background:#111;border:1px solid #222;border-radius:16px;padding:20px 24px;transition:border-color .2s}
+.input-box:focus-within{border-color:#FF4D6D55}
+.input-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:#555;text-transform:uppercase;margin-bottom:10px}
+textarea#ni{width:100%;background:transparent;border:none;outline:none;color:#F0EDE8;font-family:'DM Sans',sans-serif;font-size:18px;font-weight:300;resize:none;min-height:56px;line-height:1.5}
+textarea#ni::placeholder{color:#222}
+.input-footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid #1a1a18;gap:12px;flex-wrap:wrap}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{font-size:11px;padding:5px 12px;border-radius:100px;border:1px solid #222;color:#555;cursor:pointer;background:transparent;font-family:'DM Sans',sans-serif;transition:all .15s}
+.chip:hover{border-color:#FF4D6D55;color:#FF4D6D}
+.chip.on{border-color:#FF4D6D;color:#FF4D6D;background:#FF4D6D15}
+.plan-btn{background:#FF4D6D;color:#fff;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;transition:opacity .2s;flex-shrink:0}
+.plan-btn:hover{opacity:.88}
+.plan-btn:disabled{opacity:.4;cursor:not-allowed}
+/* EXAMPLES */
+.examples{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp .7s ease forwards .65s}
+.ex{font-size:11px;color:#444;background:#0d0d0d;border:1px solid #1a1a18;border-radius:100px;padding:6px 14px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.ex:hover{color:#888;border-color:#333}
+/* RESULTS */
+#results-area{width:100%;max-width:680px;margin-top:28px}
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.results-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:#FF4D6D;text-transform:uppercase}
+.vote-cta{background:#FF4D6D;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .2s}
+.vote-cta:hover{opacity:.88}
+.stop{display:flex;gap:16px;padding:20px 0;border-bottom:1px solid #161614;animation:fadeUp .4s ease forwards;opacity:0}
+.stop:last-child{border-bottom:none}
+.stop-left{display:flex;flex-direction:column;align-items:center;width:48px;flex-shrink:0}
+.stop-time{font-family:'DM Mono',monospace;font-size:10px;color:#555;text-align:center;white-space:nowrap}
+.stop-dot{width:10px;height:10px;border-radius:50%;background:#FF4D6D;margin:7px 0;flex-shrink:0}
+.stop-line{width:1px;flex:1;min-height:20px;background:#1a1a18}
+.stop-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:#555;text-transform:uppercase;margin-bottom:3px}
+.stop-name{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1.5px;line-height:1;margin-bottom:4px}
+.stop-address{font-size:12px;color:#444;margin-bottom:5px}
+.stop-vibe{font-size:13px;color:#666;margin-bottom:8px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.bdg{font-size:10px;padding:3px 10px;border-radius:100px;border:1px solid #1a1a18;color:#555}
+.bdg-deal{border-color:#FF4D6D55;color:#FF4D6D;background:#FF4D6D12}
+.walk{padding:5px 0 5px 64px;font-family:'DM Mono',monospace;font-size:10px;color:#1e1e1c}
+/* THINKING */
+.thinking{display:flex;gap:12px;padding:22px;background:#111;border-radius:12px;border:1px solid #1a1a18}
+.dots{display:flex;gap:5px;margin-bottom:8px}
+.dots span{width:6px;height:6px;border-radius:50%;background:#FF4D6D;animation:pulse 1.3s infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+.t-step{font-family:'DM Mono',monospace;font-size:10px;color:#333;margin-bottom:4px;transition:color .3s}
+.t-step.active{color:#FF4D6D}
+.t-step.done{color:#1D9E75}
+/* WHATS POPPING */
+.popping-section{width:100%;max-width:680px;margin-top:32px;opacity:0;animation:fadeUp .7s ease forwards .75s}
+.popping-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pop-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:#FF4D6D;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#FF4D6D;animation:pulse 1.5s infinite;flex-shrink:0}
+.pop-city-sel{background:#111;border:1px solid #1a1a18;border-radius:7px;padding:5px 10px;color:#555;font-family:'DM Mono',monospace;font-size:10px;cursor:pointer;outline:none}
+.pop-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #0d0d0c;cursor:pointer;transition:opacity .15s}
+.pop-item:hover{opacity:.75}
+.pop-item:last-child{border-bottom:none}
+.pop-rank{font-family:'Bebas Neue',sans-serif;font-size:22px;color:#FF4D6D;opacity:.2;width:24px;flex-shrink:0;line-height:1}
+.pop-info{flex:1}
+.pop-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;line-height:1;margin-bottom:2px}
+.pop-meta{font-size:11px;color:#444}
+.pop-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.pop-bar-wrap{width:60px;height:3px;background:#1a1a18;border-radius:2px;overflow:hidden}
+.pop-bar-fill{height:100%;border-radius:2px;background:#FF4D6D;transition:width 1s ease}
+.pop-count{font-family:'DM Mono',monospace;font-size:9px;color:#444}
+/* CITIES */
+.cities-section{position:relative;z-index:1;padding:80px 40px;max-width:960px;margin:0 auto;text-align:center}
+.cities-eye{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;color:#FF4D6D;text-transform:uppercase;margin-bottom:16px}
+.cities-title{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:2px;margin-bottom:12px}
+.cities-sub{font-size:14px;color:#444;margin-bottom:40px;line-height:1.7}
+.cities-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:#1a1a18;border:1px solid #1a1a18;border-radius:12px;overflow:hidden}
+.city-tile{background:#0d0d0d;padding:18px 14px;cursor:pointer;transition:background .15s;text-align:left;border:none}
+.city-tile:hover{background:#141414}
+.city-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:#F0EDE8;margin-bottom:2px}
+.city-state{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;color:#333;text-transform:uppercase}
+/* FEATURES */
+.features{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:#1a1a18;border-top:1px solid #1a1a18;border-bottom:1px solid #1a1a18}
+.feature{background:#080808;padding:36px 28px}
+.feature-num{font-family:'Bebas Neue',sans-serif;font-size:40px;color:#FF4D6D;opacity:.18;line-height:1;margin-bottom:10px}
+.feature-title{font-size:14px;font-weight:500;margin-bottom:6px}
+.feature-text{font-size:13px;color:#444;line-height:1.7}
+footer{position:relative;z-index:1;text-align:center;padding:32px;font-family:'DM Mono',monospace;font-size:10px;color:#1e1e1c;letter-spacing:1.5px}
+/* VOTE PAGE */
+#vote-page{min-height:100vh;padding:100px 24px 80px;max-width:540px;margin:0 auto}
+.vote-eye{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:#FF4D6D;text-transform:uppercase;margin-bottom:10px}
+.vote-h{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:2px;line-height:.95;margin-bottom:12px}
+.vote-sub{font-size:14px;color:#666;line-height:1.65;margin-bottom:24px}
+.name-inp{width:100%;background:#111;border:1px solid #222;border-radius:10px;padding:12px 16px;color:#F0EDE8;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:24px}
+.name-inp::placeholder{color:#2a2a28}
+.vc{background:#111;border:1px solid #1a1a18;border-radius:12px;padding:16px 18px;margin-bottom:10px}
+.vc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.vc-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:#555;text-transform:uppercase;margin-bottom:3px}
+.vc-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;line-height:1;margin-bottom:3px}
+.vc-meta{font-size:12px;color:#555;line-height:1.5}
+.vc-deal{color:#FF4D6D}
+.vbtns{display:flex;gap:7px;flex-shrink:0}
+.vb{width:42px;height:42px;border-radius:50%;border:1px solid #222;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:#444;transition:all .15s}
+.vb-y:hover,.vb.yes{background:#1D9E7518;border-color:#1D9E75;color:#1D9E75}
+.vb-n:hover,.vb.no{background:#FF4D6D15;border-color:#FF4D6D55;color:#FF4D6D}
+.live-bar{display:none;margin-top:12px;padding-top:12px;border-top:1px solid #161614}
+.bar-labels{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:9px;color:#555;margin-bottom:6px}
+.bar-track{height:3px;background:#1a1a18;border-radius:2px;overflow:hidden;margin-bottom:8px}
+.bar-fill{height:100%;background:#1D9E75;border-radius:2px;transition:width .5s ease}
+.pills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{font-size:10px;padding:2px 9px;border-radius:100px;font-family:'DM Mono',monospace}
+.pill-y{background:#1D9E7518;color:#1D9E75;border:1px solid #1D9E7530}
+.pill-n{background:#FF4D6D12;color:#FF4D6D;border:1px solid #FF4D6D40}
+.submit-btn{width:100%;background:#FF4D6D;color:#fff;border:none;border-radius:12px;padding:16px;font-size:15px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:6px;margin-bottom:10px;transition:opacity .2s}
+.submit-btn:hover{opacity:.88}
+.vote-note{text-align:center;font-family:'DM Mono',monospace;font-size:10px;color:#2a2a28;letter-spacing:.5px}
+/* RESULTS PAGE */
+#results-page{min-height:100vh;padding:100px 24px 80px;max-width:540px;margin:0 auto}
+.winner-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;color:#1D9E75;text-transform:uppercase;margin-bottom:10px}
+.winner-h{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:2px;line-height:.95;margin-bottom:8px}
+.winner-meta{font-size:14px;color:#666;line-height:1.6;margin-bottom:32px}
+.fs{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid #161614}
+.fs:last-child{border-bottom:none}
+.fs-rank{font-family:'Bebas Neue',sans-serif;font-size:36px;color:#FF4D6D;opacity:.2;width:28px;flex-shrink:0;line-height:1}
+.fs-info{flex:1}
+.fs-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:3px}
+.fs-meta{font-size:12px;color:#555}
+.fs-votes{font-family:'DM Mono',monospace;font-size:12px;color:#1D9E75;flex-shrink:0}
+.cta-box{margin-top:36px;background:#FF4D6D12;border:1px solid #FF4D6D40;border-radius:14px;padding:28px;text-align:center}
+.cta-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:#FF4D6D;text-transform:uppercase;margin-bottom:8px}
+.cta-h{font-size:20px;font-weight:500;margin-bottom:8px}
+.cta-txt{font-size:13px;color:#666;margin-bottom:22px;line-height:1.7}
+.cta-btn{background:#FF4D6D;color:#fff;border:none;border-radius:10px;padding:13px 28px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;align-items:center;justify-content:center;padding:24px}
+.overlay.open{display:flex}
+.modal{background:#111;border:1px solid #222;border-radius:20px;padding:30px;max-width:420px;width:100%}
+.modal-h{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;margin-bottom:6px}
+.modal-sub{font-size:13px;color:#666;margin-bottom:20px;line-height:1.65}
+.mg{background:#181818;border-radius:10px;padding:14px;margin-bottom:14px}
+.mg-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;color:#555;text-transform:uppercase;margin-bottom:10px}
+.vrow{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1a1a18;font-size:13px}
+.vrow:last-of-type{border-bottom:none}
+.vrow-c{color:#FF4D6D;font-family:'DM Mono',monospace;font-size:9px}
+.vrow-w{color:#2a2a28;font-family:'DM Mono',monospace;font-size:9px}
+.add-row{display:flex;gap:7px;margin-top:10px}
+.add-inp{flex:1;background:#111;border:1px solid #1a1a18;border-radius:7px;padding:8px 11px;color:#F0EDE8;font-family:'DM Sans',sans-serif;font-size:12px;outline:none}
+.add-inp::placeholder{color:#2a2a28}
+.add-inp:focus{border-color:#FF4D6D55}
+.add-btn{background:#FF4D6D;color:#fff;border:none;border-radius:7px;padding:8px 13px;font-size:11px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.copy-row{display:flex;gap:7px;align-items:center;background:#181818;border:1px solid #1a1a18;border-radius:9px;padding:10px 13px;margin-bottom:14px}
+.copy-url{flex:1;font-family:'DM Mono',monospace;font-size:11px;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy-btn-m{background:#FF4D6D;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-size:11px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.mfoot{display:flex;gap:8px}
+.mf{flex:1;padding:11px;border-radius:9px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;border:none;transition:opacity .2s}
+.mf:hover{opacity:.85}
+.mf-p{background:#FF4D6D;color:#fff}
+.mf-s{background:#181818;color:#666;border:1px solid #1a1a18}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+@media(max-width:600px){nav{padding:16px 20px}.hero{padding:96px 16px 48px}h1{font-size:72px}.input-footer{flex-wrap:wrap}#vote-page,#results-page{padding:88px 16px 60px}.feature{padding:28px 20px}.cities-section{padding:48px 20px}}
+
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo" onclick="goHome()">TAB</div>
+  <button class="nav-back" id="back-btn" onclick="goHome()">&larr; Back</button>
+</nav>
+
+<!-- PLAN PAGE -->
+<div id="plan-page" class="page active">
+  <section class="hero">
+    <div class="eyebrow">155 Real Venues &middot; 12 Cities &middot; Mood Planner</div>
+    <h1>YOUR<br><span>NIGHT,</span><br>PLANNED.</h1>
+    <p class="hero-sub">Real bars, rooftops, clubs, dive bars and live music. Pick your mood or describe your night.</p>
+
+    <div class="marquee-wrap">
+      <div class="marquee">
+        <span class="lit">New York</span><span>&middot;</span><span>Austin</span><span>&middot;</span><span>Nashville</span><span>&middot;</span><span>Chicago</span><span>&middot;</span><span>Miami</span><span>&middot;</span><span>Los Angeles</span><span>&middot;</span><span>Boston</span><span>&middot;</span><span>Denver</span><span>&middot;</span><span>Seattle</span><span>&middot;</span><span>Atlanta</span><span>&middot;</span><span>New Orleans</span><span>&middot;</span><span>San Francisco</span>
+        <span class="lit">New York</span><span>&middot;</span><span>Austin</span><span>&middot;</span><span>Nashville</span><span>&middot;</span><span>Chicago</span><span>&middot;</span><span>Miami</span><span>&middot;</span><span>Los Angeles</span><span>&middot;</span><span>Boston</span><span>&middot;</span><span>Denver</span><span>&middot;</span><span>Seattle</span><span>&middot;</span><span>Atlanta</span><span>&middot;</span><span>New Orleans</span><span>&middot;</span><span>San Francisco</span>
+      </div>
+    </div>
+
+    <!-- MODE TOGGLE -->
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="btn-prompt" onclick="setMode('prompt')">Type your night</button>
+      <button class="mode-btn" id="btn-mood" onclick="setMode('mood')">Pick your mood</button>
+    </div>
+
+    <!-- MOOD PLANNER -->
+    <div class="mood-section" id="mood-section" style="display:none">
+      <div class="mood-lbl">How are you feeling tonight?</div>
+      <div class="mood-grid">
+        <div class="mood-card" data-mood="lowkey" onclick="pickMood(this)">
+          <div class="mood-emoji">&#x1F943;</div>
+          <div class="mood-name">Lowkey</div>
+          <div class="mood-desc">Chill bar, good drinks, good convo</div>
+        </div>
+        <div class="mood-card" data-mood="turnup" onclick="pickMood(this)">
+          <div class="mood-emoji">&#x1F525;</div>
+          <div class="mood-name">Turn Up</div>
+          <div class="mood-desc">Dancing, loud, energy, late night</div>
+        </div>
+        <div class="mood-card" data-mood="romantic" onclick="pickMood(this)">
+          <div class="mood-emoji">&#x1F56F;</div>
+          <div class="mood-name">Romantic</div>
+          <div class="mood-desc">Intimate, cocktails, date night</div>
+        </div>
+        <div class="mood-card" data-mood="chaotic" onclick="pickMood(this)">
+          <div class="mood-emoji">&#x1F300;</div>
+          <div class="mood-name">Chaotic</div>
+          <div class="mood-desc">Surprise me, anything goes</div>
+        </div>
+        <div class="mood-card" data-mood="cultured" onclick="pickMood(this)">
+          <div class="mood-emoji">&#x1F3B7;</div>
+          <div class="mood-name">Cultured</div>
+          <div class="mood-desc">Live music, jazz, something real</div>
+        </div>
+        <div class="mood-card" data-mood="budget" onclick="pickMood(this)">
+          <div class="mood-emoji">&#x1F4B8;</div>
+          <div class="mood-name">Broke Mode</div>
+          <div class="mood-desc">Dive bars, cheap drinks, no cover</div>
+        </div>
+        <div class="mood-card" data-mood="bougie" onclick="pickMood(this)">
+          <div class="mood-emoji">&#x1F942;</div>
+          <div class="mood-name">Bougie</div>
+          <div class="mood-desc">Rooftop, cocktails, dress to impress</div>
+        </div>
+        <div class="mood-card" data-mood="birthday" onclick="pickMood(this)">
+          <div class="mood-emoji">&#x1F382;</div>
+          <div class="mood-name">Birthday</div>
+          <div class="mood-desc">Big group, bar crawl, celebrate</div>
+        </div>
+      </div>
+      <div class="mood-city-row">
+        <div class="input-lbl" style="margin-bottom:8px;text-align:left">Your city</div>
+        <select class="mood-city-sel" id="mood-city">
+          <option>New York</option><option>Austin</option><option>Nashville</option>
+          <option>Chicago</option><option>Miami</option><option>Boston</option>
+          <option>Los Angeles</option><option>Denver</option><option>New Orleans</option>
+          <option>Seattle</option><option>Atlanta</option><option>San Francisco</option>
+        </select>
+      </div>
+      <button class="mood-go" id="mood-go" onclick="planByMood()">Build my night &rarr;</button>
+    </div>
+
+    <!-- PROMPT INPUT -->
+    <div class="input-container" id="prompt-section">
+      <div class="input-box">
+        <div class="input-lbl">Any city &middot; Any vibe &middot; Never the same route twice</div>
+        <textarea id="ni" rows="2" placeholder="Nashville, Saturday, 6 people, $50, honky tonks then rooftop..."></textarea>
+        <div class="input-footer">
+          <div class="chips">
+            <button class="chip" onclick="toggleChip(this)">pregame</button>
+            <button class="chip" onclick="toggleChip(this)">bar hop</button>
+            <button class="chip" onclick="toggleChip(this)">rooftop</button>
+            <button class="chip" onclick="toggleChip(this)">club</button>
+            <button class="chip" onclick="toggleChip(this)">live music</button>
+            <button class="chip" onclick="toggleChip(this)">dive bar</button>
+            <button class="chip" onclick="toggleChip(this)">cocktails</button>
+            <button class="chip" onclick="toggleChip(this)">late night</button>
+          </div>
+          <button class="plan-btn" id="plan-btn" onclick="planNight()">Plan it &rarr;</button>
+        </div>
+      </div>
+      <div id="results-area"></div>
+    </div>
+
+    <!-- EXAMPLES -->
+    <div class="examples" id="examples-row">
+      <button class="ex" onclick="fillEx('Nashville Saturday 6 people honky tonks rooftop then dancing')">Nashville &rarr;</button>
+      <button class="ex" onclick="fillEx('Austin Friday 4 people $40 dive bars live music then club')">Austin &rarr;</button>
+      <button class="ex" onclick="fillEx('Chicago Saturday birthday cocktail bars rooftop then club')">Chicago &rarr;</button>
+      <button class="ex" onclick="fillEx('Miami Saturday rooftop drinks then club dancing 4 people')">Miami &rarr;</button>
+      <button class="ex" onclick="fillEx('New York LES Friday 4 people dive bar cocktails then club')">NYC &rarr;</button>
+      <button class="ex" onclick="fillEx('New Orleans Saturday jazz bars late night clubs 4 people')">New Orleans &rarr;</button>
+    </div>
+
+    <!-- WHATS POPPING -->
+    <div class="popping-section">
+      <div class="popping-header">
+        <span class="pop-label"><span class="live-dot"></span>What&apos;s popping tonight</span>
+        <select class="pop-city-sel" id="pop-city-sel" onchange="renderPopping()">
+          <option>New York</option><option>Austin</option><option>Nashville</option>
+          <option>Chicago</option><option>Miami</option><option>Boston</option>
+          <option>Los Angeles</option><option>Denver</option><option>New Orleans</option>
+          <option>Seattle</option><option>Atlanta</option><option>San Francisco</option>
+        </select>
+      </div>
+      <div id="pop-list"></div>
+    </div>
+
+  </section>
+
+  <section class="cities-section">
+    <div class="cities-eye">155 real venues loaded</div>
+    <div class="cities-title">PICK YOUR CITY</div>
+    <div class="cities-sub">Every venue type. Real addresses. Different route every single time.</div>
+    <div class="cities-grid">
+      <button class="city-tile" onclick="fillEx('New York LES Friday 4 people dive bar then cocktail bar then club')"><div class="city-name">New York</div><div class="city-state">NY &middot; 30+ venues</div></button>
+      <button class="city-tile" onclick="fillEx('Austin 6th Street Friday 4 people live music dive bar then club')"><div class="city-name">Austin</div><div class="city-state">TX &middot; 14+ venues</div></button>
+      <button class="city-tile" onclick="fillEx('Nashville Broadway Saturday 6 people honky tonks rooftop then club')"><div class="city-name">Nashville</div><div class="city-state">TN &middot; 16+ venues</div></button>
+      <button class="city-tile" onclick="fillEx('Chicago River North Saturday cocktail bar rooftop then club')"><div class="city-name">Chicago</div><div class="city-state">IL &middot; 16+ venues</div></button>
+      <button class="city-tile" onclick="fillEx('Miami Wynwood Saturday rooftop drinks then club dancing 4 people')"><div class="city-name">Miami</div><div class="city-state">FL &middot; 13+ venues</div></button>
+      <button class="city-tile" onclick="fillEx('Boston Friday college bars live music dive bar 4 people')"><div class="city-name">Boston</div><div class="city-state">MA &middot; 14+ venues</div></button>
+      <button class="city-tile" onclick="fillEx('Los Angeles Silver Lake Saturday cocktail bars rooftop then club')"><div class="city-name">Los Angeles</div><div class="city-state">CA &middot; 14+ venues</div></button>
+      <button class="city-tile" onclick="fillEx('Denver RiNo Saturday craft beer bars rooftop live music')"><div class="city-name">Denver</div><div class="city-state">CO &middot; 6+ venues</div></button>
+      <button class="city-tile" onclick="fillEx('New Orleans Frenchmen Street Saturday jazz bars late night clubs')"><div class="city-name">New Orleans</div><div class="city-state">LA &middot; 10+ venues</div></button>
+      <button class="city-tile" onclick="fillEx('Seattle Capitol Hill Friday cocktail bars dive bars live music')"><div class="city-name">Seattle</div><div class="city-state">WA &middot; 6+ venues</div></button>
+      <button class="city-tile" onclick="fillEx('Atlanta Midtown Saturday rooftop bars cocktails then club')"><div class="city-name">Atlanta</div><div class="city-state">GA &middot; 6+ venues</div></button>
+      <button class="city-tile" onclick="fillEx('San Francisco Mission Friday cocktail bars rooftop then club')"><div class="city-name">San Francisco</div><div class="city-state">CA &middot; 8+ venues</div></button>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feature"><div class="feature-num">01</div><div class="feature-title">Pick your mood</div><div class="feature-text">8 moods from Lowkey to Chaotic. Tab builds the perfect route for how you feel tonight.</div></div>
+    <div class="feature"><div class="feature-num">02</div><div class="feature-title">What&apos;s popping</div><div class="feature-text">Live trending venues in your city right now. See what&apos;s hot before you go out.</div></div>
+    <div class="feature"><div class="feature-num">03</div><div class="feature-title">Group vote</div><div class="feature-text">Share a link. Friends vote on every stop. Tab picks the winner.</div></div>
+    <div class="feature"><div class="feature-num">04</div><div class="feature-title">Live deals</div><div class="feature-text">Flash offers surface mid-route right when you need them.</div></div>
+  </section>
+  <footer>&copy; 2025 TAB &middot; 12 CITIES &middot; 155 VENUES &middot; FREE &middot; tab.app</footer>
+</div>
+
+<!-- VOTE PAGE -->
+<div id="vote-page" class="page">
+  <div style="max-width:540px;margin:0 auto;padding:100px 24px 80px">
+    <div class="vote-eye">Vote on tonight&apos;s route</div>
+    <div class="vote-h">WHERE<br>ARE WE<br>GOING?</div>
+    <div class="vote-sub" id="vote-sub">Tap yes or no on each stop.</div>
+    <input class="name-inp" id="voter-name" type="text" placeholder="Your name (so the group sees who voted)" maxlength="22">
+    <div id="vote-cards"></div>
+    <button class="submit-btn" onclick="submitVotes()">Submit my votes</button>
+    <div class="vote-note">No sign-up &middot; Works in any city &middot; Free forever</div>
+  </div>
+</div>
+
+<!-- RESULTS PAGE -->
+<div id="results-page" class="page">
+  <div style="max-width:540px;margin:0 auto;padding:100px 24px 80px">
+    <div class="winner-tag">The group has spoken</div>
+    <div class="winner-h" id="rp-winner"></div>
+    <div class="winner-meta" id="rp-meta"></div>
+    <div id="rp-stops"></div>
+    <div class="cta-box">
+      <div class="cta-tag">Get deals along the way</div>
+      <div class="cta-h">Download Tab for live flash deals</div>
+      <div class="cta-txt">When a bar on your route drops 2-for-1 drinks or free entry, Tab notifies you first. Free.</div>
+      <button class="cta-btn" onclick="alert('App Store launch coming soon &mdash; tab.app')">Download Tab &mdash; free</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="share-modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-h">VOTE WITH<br>YOUR GROUP</div>
+    <div class="modal-sub">Add names, copy the link, drop it in the chat. Friends vote from their phone &mdash; no app needed.</div>
+    <div class="mg">
+      <div class="mg-lbl">Who&apos;s coming tonight?</div>
+      <div id="voter-list"></div>
+      <div class="add-row">
+        <input class="add-inp" id="add-inp" type="text" placeholder="Add a name..." maxlength="20">
+        <button class="add-btn" onclick="addVoter()">Add</button>
+      </div>
+    </div>
+    <div class="copy-row">
+      <span class="copy-url">tab.app/vote/plan-tonight</span>
+      <button class="copy-btn-m" id="copy-btn-m" onclick="copyLink()">Copy</button>
+    </div>
+    <div class="mfoot">
+      <button class="mf mf-p" onclick="launchVote()">Preview vote page &rarr;</button>
+      <button class="mf mf-s" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const VENUES = {
+  "New York": {
+    bars: [
+      {name:"MCSORLEY'S OLD ALE HOUSE",address:"15 E 7th St · East Village",vibe:"oldest bar in NYC, sawdust floors, cash only",cover:"$0 cover",perks:["NYC institution","cash only","dark ale"]},
+      {name:"BLIND TIGER ALE HOUSE",address:"281 Bleecker St · West Village",vibe:"craft beer haven, 40 rotating taps",cover:"$0 cover",perks:["40 craft taps","relaxed vibe","West Village"]},
+      {name:"PIANOS",address:"158 Ludlow St · Lower East Side",vibe:"loud, live music nightly, young crowd",cover:"$0-10",perks:["live music","cheap drinks","two floors"]},
+      {name:"THE WAY STATION",address:"683 Washington Ave · Prospect Heights",vibe:"sci-fi themed bar, TARDIS bathroom",cover:"$0 cover",perks:["TARDIS bathroom","craft cocktails","quirky"]},
+      {name:"BARCADE",address:"388 Union Ave · Williamsburg",vibe:"arcade games plus craft beer heaven",cover:"$0 cover",perks:["100+ arcade games","craft beer","fun"]},
+      {name:"SUNNY'S BAR",address:"253 Conover St · Red Hook",vibe:"waterfront dive, old Brooklyn soul",cover:"$0 cover",perks:["waterfront","live bluegrass","cash only"]},
+      {name:"BEAUTY BAR",address:"231 E 14th St · East Village",vibe:"salon-themed dive, retro crowd",cover:"$5-10",perks:["manicures","cheap drinks","throwback music"]},
+      {name:"RAINES LAW ROOM",address:"48 W 17th St · Chelsea",vibe:"Prohibition-era speakeasy, no standing",cover:"$0 cover",perks:["pre-Prohibition cocktails","velvet curtains","intimate"]},
+      {name:"HAPPY ENDINGS",address:"302 Broome St · Lower East Side",vibe:"basement dive, neighborhood crowd",cover:"$0 cover",perks:["$5 PBRs","pool table","no attitude"]},
+    ],
+    rooftops: [
+      {name:"230 FIFTH ROOFTOP BAR",address:"230 5th Ave · Flatiron",vibe:"Empire State views, massive outdoor terrace",cover:"$0 cover",perks:["Empire State views","heated year round","huge space"]},
+      {name:"WESTLIGHT",address:"111 N 12th St · Williamsburg",vibe:"sleek rooftop, Manhattan skyline views",cover:"$0 cover",perks:["Manhattan skyline","craft cocktails","stunning sunsets"]},
+      {name:"SERRA BY BIRRERIA",address:"200 5th Ave · Flatiron",vibe:"Eataly rooftop, Italian garden setting",cover:"$0 cover",perks:["Italian craft beer","garden setting","Flatiron views"]},
+      {name:"SPYGLASS ROOFTOP BAR",address:"243 W 57th St · Midtown",vibe:"Central Park views, sophisticated crowd",cover:"$0 cover",perks:["Central Park views","skyline panorama","upscale"]},
+      {name:"THE SUMMIT BAR",address:"133 Avenue C · East Village",vibe:"low-key neighborhood rooftop, no pretense",cover:"$0 cover",perks:["chill vibe","cheap drinks","locals only feel"]},
+    ],
+    clubs: [
+      {name:"HOUSE OF YES",address:"2 Wyckoff Ave · Bushwick",vibe:"creative club, themed nights, aerial performers",cover:"$15-25",perks:["themed events","aerial acts","open til 4am"]},
+      {name:"AVANT GARDNER",address:"140 Stewart Ave · East Williamsburg",vibe:"massive warehouse, world-class DJs",cover:"$20-50",perks:["multiple rooms","outdoor space","top DJs"]},
+      {name:"ELSEWHERE",address:"599 Johnson Ave · Bushwick",vibe:"three-floor venue, eclectic music",cover:"$15-30",perks:["3 stages","rooftop","diverse genres"]},
+      {name:"MAGIC HOUR ROOFTOP",address:"485 7th Ave · Midtown",vibe:"carnival-themed rooftop club, Midtown",cover:"$20",perks:["carnival games","skyline views","DJ nights"]},
+      {name:"OUTPUT",address:"74 Wythe Ave · Williamsburg",vibe:"legendary techno, serious dance floor",cover:"$15-25",perks:["world-class sound","rooftop","techno"]},
+    ],
+    dive_bars: [
+      {name:"RUDY'S BAR & GRILL",address:"627 9th Ave · Hell's Kitchen",vibe:"NYC institution, free hot dogs with every beer",cover:"$0 cover",perks:["free hot dogs","cheap pitchers","jukebox"]},
+      {name:"SUBWAY INN",address:"1140 2nd Ave · Upper East Side",vibe:"darkest dive in the UES, no frills",cover:"$0 cover",perks:["$4 beers","neon signs","zero pretense"]},
+      {name:"KING'S HEAD TAVERN",address:"222 Sullivan St · Greenwich Village",vibe:"British pub feel, pool table, darts",cover:"$0 cover",perks:["darts","pool table","cheap pints"]},
+    ],
+    live_music: [
+      {name:"VILLAGE VANGUARD",address:"178 7th Ave S · West Village",vibe:"legendary jazz club since 1935, world-class",cover:"$30-40",perks:["legendary jazz","intimate","iconic NYC"]},
+      {name:"BABY'S ALL RIGHT",address:"146 Broadway · Williamsburg",vibe:"indie rock venue, great sound system",cover:"$10-20",perks:["great sound","indie bands","full bar"]},
+      {name:"MUSIC HALL OF WILLIAMSBURG",address:"66 N 6th St · Williamsburg",vibe:"mid-size indie venue, intimate shows",cover:"$20-40",perks:["great acoustics","two bars","indie rock"]},
+    ],
+    cocktail_bars: [
+      {name:"ATTABOY",address:"134 Eldridge St · Lower East Side",vibe:"no menu craft cocktails, intimate gem",cover:"$0 cover",perks:["bespoke cocktails","no cover","legendary"]},
+      {name:"DEATH & CO",address:"433 E 6th St · East Village",vibe:"cocktail mecca, reservation recommended",cover:"$0 cover",perks:["award-winning cocktails","intimate booths","creative menu"]},
+      {name:"EMPLOYEES ONLY",address:"510 Hudson St · West Village",vibe:"speakeasy feel, world famous cocktails",cover:"$0 cover",perks:["late night kitchen","clairvoyant at door","classic cocktails"]},
+      {name:"PLEASE DON'T TELL",address:"113 St Marks Pl · East Village",vibe:"phone booth entrance speakeasy",cover:"$0 cover",perks:["secret entrance","craft cocktails","intimate"]},
+    ]
+  },
+  "Austin": {
+    bars: [
+      {name:"HOLE IN THE WALL",address:"2538 Guadalupe St · The Drag",vibe:"legendary dive, cheap, always a good time",cover:"$0 cover",perks:["cheap drinks","pool table","no attitude"]},
+      {name:"SCHOLZ GARTEN",address:"1607 San Jacinto Blvd · Downtown",vibe:"oldest bar in Texas, famous beer garden",cover:"$0 cover",perks:["beer garden","Texas history","live music"]},
+      {name:"THE WHITE HORSE",address:"500 Comal St · East Austin",vibe:"honky tonk with a twist, two-step dance floor",cover:"$5",perks:["two-step dancing","live country","patio"]},
+      {name:"RAINEY STREET GARAGE BAR",address:"77 Rainey St · Rainey Street",vibe:"outdoor container bar, Rainey St institution",cover:"$0 cover",perks:["outdoor space","cheap drinks","lively crowd"]},
+      {name:"BANGERS SAUSAGE HOUSE",address:"79 Rainey St · Rainey Street",vibe:"100 taps, sausages, packed patio all night",cover:"$0 cover",perks:["100 beers on tap","huge patio","sausages"]},
+    ],
+    rooftops: [
+      {name:"EDEN ROOFTOP BAR",address:"360 Nueces St · Downtown",vibe:"downtown Austin skyline, chic crowd",cover:"$0 cover",perks:["skyline views","craft cocktails","chic"]},
+      {name:"THE ROOFTOP AT THE LINE",address:"111 E Cesar Chavez St · South Congress",vibe:"hotel rooftop, Lady Bird Lake views",cover:"$0 cover",perks:["lake views","hotel bar","pool"]},
+    ],
+    clubs: [
+      {name:"CEDAR STREET COURTYARD",address:"208 W 4th St · 4th Street",vibe:"outdoor club, live DJs, massive crowd",cover:"$10-15",perks:["outdoor dancefloor","open til 2am","top DJs"]},
+      {name:"KINGDOM",address:"301 W 6th St · Downtown",vibe:"multi-room nightclub, electronic music",cover:"$15-25",perks:["multiple rooms","top DJs","bottle service"]},
+      {name:"PARISH",address:"214 E 6th St · East 6th",vibe:"upstairs venue, eclectic music nights",cover:"$10-20",perks:["great sound","varied genres","rooftop bar"]},
+    ],
+    live_music: [
+      {name:"STUBB'S WALLER BEACH",address:"801 Red River St · Red River District",vibe:"outdoor amphitheater, live music nightly",cover:"$5-15",perks:["live bands nightly","outdoor","iconic Austin"]},
+      {name:"ANTONE'S NIGHTCLUB",address:"305 E 5th St · Downtown",vibe:"blues and rock institution since 1975",cover:"$10-20",perks:["legendary venue","blues nightly","intimate"]},
+      {name:"THE CONTINENTAL CLUB",address:"1315 S Congress Ave · South Congress",vibe:"Austin's most famous live music bar",cover:"$5-15",perks:["live music nightly","rockabilly","iconic"]},
+    ],
+    dive_bars: [
+      {name:"CASINO EL CAMINO",address:"517 E 6th St · 6th Street",vibe:"dark, loud, best burgers on 6th Street",cover:"$0 cover",perks:["famous burgers","dark vibe","late night kitchen"]},
+      {name:"THE DIRTY DOG BAR",address:"517 E 6th St · East 6th",vibe:"grungy dive on 6th, zero pretense",cover:"$0 cover",perks:["$3 shots","pool table","late night"]},
+    ],
+    cocktail_bars: [
+      {name:"HALF STEP",address:"75 1/2 Rainey St · Rainey Street",vibe:"craft cocktails, tucked-away Rainey gem",cover:"$0 cover",perks:["award-winning cocktails","intimate","Rainey St"]},
+      {name:"JUNIPER",address:"108 E 2nd St · Downtown",vibe:"sophisticated, garden-inspired cocktails",cover:"$0 cover",perks:["botanical cocktails","chic crowd","garden vibe"]},
+    ]
+  },
+  "Nashville": {
+    bars: [
+      {name:"TOOTSIES ORCHID LOUNGE",address:"422 Broadway · Downtown",vibe:"legendary honky tonk, always packed, 3 floors",cover:"$0 cover",perks:["live country music","3 floors","ice cold beer"]},
+      {name:"NUDIE'S HONKY TONK",address:"409 Broadway · Downtown",vibe:"country music memorabilia everywhere you look",cover:"$0 cover",perks:["music memorabilia","live bands","western vibe"]},
+      {name:"ROBERT'S WESTERN WORLD",address:"416 Broadway · Downtown",vibe:"authentic honky tonk, fried bologna sandwich",cover:"$0 cover",perks:["authentic country","boot shop","fried bologna sandwich"]},
+      {name:"SANTA'S PUB",address:"2225 Bransford Ave · South Nashville",vibe:"Christmas-themed dive bar, karaoke every night",cover:"$0 cover",perks:["karaoke nightly","Christmas year round","dive bar"]},
+      {name:"THE BLUEBIRD CAFE",address:"4104 Hillsboro Pike · Green Hills",vibe:"intimate songwriter showcase, legendary venue",cover:"$15-20",perks:["original songwriters","legendary venue","intimate"]},
+    ],
+    rooftops: [
+      {name:"ASSEMBLY FOOD HALL ROOFTOP",address:"5th & Broadway · Downtown",vibe:"panoramic Nashville views, lively crowd",cover:"$0 cover",perks:["360° views","full bar","outdoor"]},
+      {name:"L.A. JACKSON ROOFTOP",address:"401 11th Ave S · The Gulch",vibe:"hotel rooftop, skyline views, chic",cover:"$0 cover",perks:["skyline views","craft cocktails","hotel bar"]},
+      {name:"HARVEY'S AT THE SAMUEL",address:"301 3rd Ave N · Downtown",vibe:"historic building rooftop, Cumberland River views",cover:"$0 cover",perks:["river views","craft beer","historic building"]},
+    ],
+    clubs: [
+      {name:"ASCEND NIGHTCLUB",address:"120 5th Ave S · The Gulch",vibe:"Nashville's biggest club, top DJs, dancing til 3am",cover:"$20-30",perks:["live DJs","bottle service","dancing"]},
+      {name:"WILDHORSE SALOON",address:"120 2nd Ave N · Downtown",vibe:"massive line dancing venue, three floors of fun",cover:"$5-10",perks:["free line dancing lessons","3 floors","massive dance floor"]},
+    ],
+    live_music: [
+      {name:"STATION INN",address:"402 12th Ave S · The Gulch",vibe:"best bluegrass in America, cash only, legendary",cover:"$10-15",perks:["world-class bluegrass","cash only","legendary"]},
+      {name:"BASEMENT EAST",address:"917 Woodland St · East Nashville",vibe:"indie rock venue, great local and touring acts",cover:"$10-20",perks:["indie rock","local artists","intimate"]},
+      {name:"EXIT/IN",address:"2208 Elliston Pl · Elliston Place",vibe:"Nashville indie institution since 1971",cover:"$10-25",perks:["legendary indie venue","all genres","historic"]},
+    ],
+    cocktail_bars: [
+      {name:"THE PATTERSON HOUSE",address:"1711 Division St · Midtown",vibe:"Prohibition-era cocktails, no standing allowed",cover:"$0 cover",perks:["pre-Prohibition cocktails","intimate booths","no standing"]},
+      {name:"PINEWOOD SOCIAL",address:"33 Peabody St · SoBro",vibe:"bowling, cocktails, coffee all in one spot",cover:"$0 cover",perks:["bowling lanes","craft cocktails","pool"]},
+    ]
+  },
+  "Chicago": {
+    bars: [
+      {name:"THE GREEN MILL",address:"4802 N Broadway · Uptown",vibe:"Al Capone's old haunt, jazz nightly since 1907",cover:"$5-10",perks:["live jazz","historic","Al Capone booth"]},
+      {name:"MAP ROOM",address:"1949 N Hoyne Ave · Bucktown",vibe:"world traveler bar, 200 global beers",cover:"$0 cover",perks:["200+ beers","travel theme","board games"]},
+      {name:"DANNY'S TAVERN",address:"1951 W Dickens Ave · Bucktown",vibe:"dark, moody neighborhood bar, eclectic jukebox",cover:"$0 cover",perks:["cheap drinks","eclectic jukebox","no attitude"]},
+      {name:"DELILAH'S",address:"2771 N Lincoln Ave · Lincoln Park",vibe:"punk rock dive, 600 whiskeys, live music",cover:"$0-5",perks:["600+ whiskeys","punk rock","live music"]},
+    ],
+    rooftops: [
+      {name:"RAISED ROOFTOP BAR",address:"1 W Upper Wacker Dr · Loop",vibe:"Chicago River views, sleek and stylish",cover:"$0 cover",perks:["river & skyline views","craft cocktails","hotel bar"]},
+      {name:"CINDY'S ROOFTOP",address:"12 S Michigan Ave · The Loop",vibe:"Millennium Park views, stunning location",cover:"$0 cover",perks:["Millennium Park views","lake views","iconic"]},
+      {name:"Z BAR ROOFTOP",address:"108 W Ontario St · River North",vibe:"River North skyline, sophisticated crowd",cover:"$0 cover",perks:["skyline views","full bar","chic"]},
+    ],
+    clubs: [
+      {name:"SOUND-BAR",address:"226 W Ontario St · River North",vibe:"top electronic DJs, underground vibe",cover:"$20-30",perks:["resident DJs","packed dance floor","open til 4am"]},
+      {name:"SMART BAR",address:"3730 N Clark St · Wrigleyville",vibe:"legendary underground club since 1982",cover:"$10-20",perks:["legendary dance club","underground","eclectic"]},
+      {name:"THE UNDERGROUND",address:"56 W Illinois St · River North",vibe:"multi-level nightclub, VIP experience",cover:"$20-30",perks:["multiple levels","VIP tables","top DJs"]},
+    ],
+    cocktail_bars: [
+      {name:"THE VIOLET HOUR",address:"1520 N Damen Ave · Wicker Park",vibe:"craft cocktails, dark and intimate, no TVs",cover:"$0 cover",perks:["award-winning cocktails","no TVs","intimate"]},
+      {name:"LOST LAKE",address:"3154 W Diversey Ave · Logan Square",vibe:"tiki bar, exotic cocktails, fun crowd",cover:"$0 cover",perks:["tiki drinks","tropical vibe","late night"]},
+      {name:"THREE DOTS AND A DASH",address:"435 N Clark St · River North",vibe:"underground tiki bar, elaborate cocktails",cover:"$0 cover",perks:["underground tiki","elaborate drinks","fun"]},
+    ]
+  },
+  "Miami": {
+    bars: [
+      {name:"LAGNIAPPE",address:"3425 NE 2nd Ave · Wynwood",vibe:"outdoor wine bar, artsy cool crowd, live music",cover:"$0 cover",perks:["outdoor patio","wine & cheese","live music"]},
+      {name:"GRAMPS",address:"176 NW 24th St · Wynwood",vibe:"backyard bar, eclectic crowd, great DJs",cover:"$0 cover",perks:["outdoor bar","great DJs","eclectic crowd"]},
+      {name:"THE BROKEN SHAKER",address:"2727 Indian Creek Dr · Miami Beach",vibe:"garden cocktail bar, James Beard nominated",cover:"$0 cover",perks:["James Beard award","garden setting","creative cocktails"]},
+      {name:"MANGO'S TROPICAL CAFE",address:"900 Ocean Dr · South Beach",vibe:"iconic Ocean Drive, Latin dancing all night",cover:"$15-20",perks:["Latin dancing","ocean views","iconic"]},
+    ],
+    rooftops: [
+      {name:"SUGAR ROOFTOP",address:"788 Brickell Plaza · Brickell",vibe:"Brickell skyline views, chic sophisticated crowd",cover:"$0 cover",perks:["Brickell skyline","craft cocktails","outdoor"]},
+      {name:"JUVIA ROOFTOP",address:"1111 Lincoln Rd · South Beach",vibe:"penthouse rooftop, panoramic ocean views",cover:"$0 cover",perks:["ocean views","upscale","Miami Beach"]},
+    ],
+    clubs: [
+      {name:"E11EVEN MIAMI",address:"29 NE 11th St · Downtown Miami",vibe:"24-hour club, world-class DJs, electric energy",cover:"$30-50",perks:["open 24hrs","multiple levels","top DJs"]},
+      {name:"LIV MIAMI",address:"4441 Collins Ave · Miami Beach",vibe:"world famous club, celebrity sightings weekly",cover:"$30-50",perks:["celebrity DJs","world famous","luxurious"]},
+      {name:"STORY NIGHTCLUB",address:"136 Collins Ave · South Beach",vibe:"massive warehouse club, electronic music",cover:"$25-40",perks:["warehouse size","electronic music","packed"]},
+    ],
+    cocktail_bars: [
+      {name:"BLACKBIRD ORDINARY",address:"729 SW 1st Ave · Brickell",vibe:"craft cocktails, low-key sophisticated crowd",cover:"$0 cover",perks:["craft cocktails","no attitude","great bartenders"]},
+      {name:"BAR NANCY",address:"2007 NW 1st Place · Wynwood",vibe:"intimate neighborhood cocktail bar, local crowd",cover:"$0 cover",perks:["creative cocktails","neighborhood feel","intimate"]},
+    ]
+  },
+  "Boston": {
+    bars: [
+      {name:"CHEERS (BULL & FINCH PUB)",address:"84 Beacon St · Beacon Hill",vibe:"original TV show bar, touristy but fun",cover:"$0 cover",perks:["TV show location","historic","great atmosphere"]},
+      {name:"THE WARREN TAVERN",address:"2 Pleasant St · Charlestown",vibe:"oldest bar in Boston since 1780, colonial vibes",cover:"$0 cover",perks:["1780 history","Paul Revere drank here","colonial vibe"]},
+      {name:"BLEACHER BAR",address:"82A Lansdowne St · Fenway",vibe:"bar inside Fenway Park with field views",cover:"$0 cover",perks:["Fenway Park views","Green Monster bar","unique"]},
+      {name:"HONG KONG RESTAURANT",address:"1238 Massachusetts Ave · Cambridge",vibe:"scorpion bowls since 1954, college crowd legend",cover:"$0 cover",perks:["famous scorpion bowls","college crowd","iconic"]},
+    ],
+    rooftops: [
+      {name:"LOOKOUT ROOFTOP BAR",address:"9 Avery St · Downtown",vibe:"Downtown Boston skyline views, chic crowd",cover:"$0 cover",perks:["skyline views","craft cocktails","chic"]},
+    ],
+    clubs: [
+      {name:"ROYALE BOSTON",address:"279 Tremont St · Theater District",vibe:"multi-level club, top 40 and EDM",cover:"$20-30",perks:["3 levels","top DJs","massive capacity"]},
+      {name:"BIJOU NIGHTCLUB",address:"51 Stuart St · Theater District",vibe:"electronic music, underground feel",cover:"$15-25",perks:["electronic music","underground","intimate"]},
+    ],
+    live_music: [
+      {name:"PARADISE ROCK CLUB",address:"967 Commonwealth Ave · Allston",vibe:"legendary rock club, intimate shows",cover:"$15-40",perks:["legendary venue","rock & indie","intimate"]},
+      {name:"MIDDLE EAST RESTAURANT",address:"472 Massachusetts Ave · Cambridge",vibe:"Cambridge institution, eclectic music",cover:"$10-20",perks:["multiple rooms","eclectic genres","Cambridge icon"]},
+    ],
+    dive_bars: [
+      {name:"SILHOUETTE LOUNGE",address:"200 Brighton Ave · Allston",vibe:"Allston dive bar, cash only, pool table",cover:"$0 cover",perks:["$3 beers","pool table","Allston institution"]},
+      {name:"THE EAGLE",address:"520 Tremont St · South End",vibe:"no-frills neighborhood bar, locals only feel",cover:"$0 cover",perks:["cheap drinks","neighborhood crowd","cash only"]},
+    ]
+  },
+  "Los Angeles": {
+    bars: [
+      {name:"THE DRESDEN",address:"1760 N Vermont Ave · Los Feliz",vibe:"vintage lounge, live jazz duo nightly",cover:"$0 cover",perks:["live jazz","vintage vibe","Swingers filmed here"]},
+      {name:"CLIFTON'S REPUBLIC",address:"648 S Broadway · Downtown",vibe:"massive multi-floor bar with forest theme",cover:"$0 cover",perks:["5 floors","forest theme","craft cocktails"]},
+      {name:"THIRSTY CROW",address:"2939 W Sunset Blvd · Silver Lake",vibe:"whiskey bar, Silver Lake neighborhood gem",cover:"$0 cover",perks:["whiskey focus","neighborhood vibe","jukebox"]},
+      {name:"THE CAVE",address:"648 N Doheny Dr · West Hollywood",vibe:"cave-themed bar, intimate and quirky",cover:"$0 cover",perks:["cave theme","craft cocktails","intimate"]},
+    ],
+    rooftops: [
+      {name:"PERCH LA",address:"448 S Hill St · Downtown",vibe:"stunning DTLA skyline, French rooftop",cover:"$0 cover",perks:["DTLA skyline","French-inspired","heated"]},
+      {name:"THE ROOFTOP AT THE STANDARD",address:"550 S Flower St · Downtown",vibe:"DTLA rooftop, pool and DJs",cover:"$0 cover",perks:["pool","DJs","downtown views"]},
+      {name:"BROKEN SHAKER LA",address:"8822 Cynthia St · West Hollywood",vibe:"poolside rooftop, WeHo crowd",cover:"$0 cover",perks:["pool","WeHo crowd","craft cocktails"]},
+    ],
+    clubs: [
+      {name:"ACADEMY LA",address:"6021 Hollywood Blvd · Hollywood",vibe:"multi-room Hollywood club, house music",cover:"$20-30",perks:["multiple rooms","house & techno","Hollywood"]},
+      {name:"AVALON HOLLYWOOD",address:"1735 Vine St · Hollywood",vibe:"historic Hollywood venue, massive DJs",cover:"$25-40",perks:["historic venue","world-class DJs","outdoor area"]},
+      {name:"EXCHANGE LA",address:"618 S Spring St · Downtown",vibe:"former stock exchange, massive EDM club",cover:"$20-35",perks:["historic building","EDM","massive space"]},
+    ],
+    dive_bars: [
+      {name:"THE MINI BAR",address:"4661 Lankershim Blvd · North Hollywood",vibe:"NoHo dive bar, cheap and cheerful",cover:"$0 cover",perks:["cheap beers","pool table","jukebox"]},
+    ],
+    cocktail_bars: [
+      {name:"THE VARNISH",address:"118 E 6th St · Downtown",vibe:"speakeasy behind Cole's, Prohibition-era",cover:"$0 cover",perks:["hidden entrance","classic cocktails","intimate"]},
+      {name:"SEVENTY7",address:"8000 Sunset Blvd · West Hollywood",vibe:"Sunset Strip cocktail lounge",cover:"$0 cover",perks:["Sunset Strip","craft cocktails","chic crowd"]},
+    ]
+  },
+  "Denver": {
+    bars: [
+      {name:"MY BROTHER'S BAR",address:"2376 15th St · Lower Highlands",vibe:"oldest bar in Denver, no signs outside",cover:"$0 cover",perks:["oldest Denver bar","no signage","great burgers"]},
+      {name:"FALLING ROCK TAP HOUSE",address:"1919 Blake St · LoDo",vibe:"75 beers on tap, craft beer heaven",cover:"$0 cover",perks:["75 taps","GABF headquarters","craft beer"]},
+      {name:"THE CHERRY CRICKET",address:"2641 E 2nd Ave · Cherry Creek",vibe:"burgers and beer Denver institution",cover:"$0 cover",perks:["famous burgers","huge beer selection","patio"]},
+    ],
+    rooftops: [
+      {name:"VIEWHOUSE BALLPARK",address:"2015 Market St · LoDo",vibe:"Coors Field views, massive rooftop",cover:"$0 cover",perks:["Coors Field views","massive space","great food"]},
+    ],
+    live_music: [
+      {name:"THE BLUEBIRD THEATER",address:"3317 E Colfax Ave · Capitol Hill",vibe:"indie and rock venue, great acoustics",cover:"$15-30",perks:["great acoustics","indie rock","standing room"]},
+      {name:"CERVANTES MASTERPIECE",address:"2637 Welton St · Five Points",vibe:"jam band and funk venue, two stages",cover:"$10-25",perks:["jam bands","funk & soul","two stages"]},
+    ]
+  },
+  "New Orleans": {
+    bars: [
+      {name:"CAROUSEL BAR",address:"214 Royal St · French Quarter",vibe:"rotating carousel bar, Hotel Monteleone icon",cover:"$0 cover",perks:["rotating bar","French Quarter icon","cocktails"]},
+      {name:"BACCHANAL FINE WINE",address:"600 Poland Ave · Bywater",vibe:"backyard wine bar, live jazz every night",cover:"$0 cover",perks:["live jazz","wine & cheese","backyard"]},
+      {name:"CURE",address:"4905 Freret St · Freret",vibe:"acclaimed cocktail bar, neighborhood gem",cover:"$0 cover",perks:["award-winning cocktails","neighborhood","chic"]},
+      {name:"FRENCHMEN ART MARKET BAR",address:"619 Frenchmen St · Marigny",vibe:"heart of live music strip, outdoor bar",cover:"$0 cover",perks:["outdoor bar","live music next door","local crowd"]},
+    ],
+    rooftops: [
+      {name:"MONKEY BOARD ROOFTOP BAR",address:"301 Tchoupitoulas St · Warehouse District",vibe:"skyline views, lively rooftop crowd",cover:"$0 cover",perks:["city views","full bar","lively"]},
+    ],
+    clubs: [
+      {name:"REPUBLIC NEW ORLEANS",address:"828 S Peters St · Warehouse District",vibe:"massive warehouse club, top DJs",cover:"$15-25",perks:["warehouse venue","top DJs","massive"]},
+    ],
+    live_music: [
+      {name:"TIPITINA'S",address:"501 Napoleon Ave · Uptown",vibe:"legendary NOLA music venue since 1977",cover:"$10-20",perks:["legendary venue","funk & jazz","iconic"]},
+      {name:"SNUG HARBOR JAZZ BISTRO",address:"626 Frenchmen St · Marigny",vibe:"intimate jazz club, world-class musicians nightly",cover:"$20-30",perks:["world-class jazz","intimate","dinner too"]},
+      {name:"MAPLE LEAF BAR",address:"8316 Oak St · Carrollton",vibe:"tin roof dive, brass bands on Tuesdays",cover:"$5-10",perks:["Tuesday brass band","local crowd","tin roof"]},
+    ]
+  },
+  "Seattle": {
+    bars: [
+      {name:"THE PINE BOX",address:"1600 Melrose Ave · Capitol Hill",vibe:"converted mortuary, craft beer haven",cover:"$0 cover",perks:["30 taps","converted mortuary","neighborhood bar"]},
+      {name:"CANNON",address:"928 12th Ave · Capitol Hill",vibe:"whiskey and cocktail bar, dark and cozy",cover:"$0 cover",perks:["massive whiskey list","dark vibe","craft cocktails"]},
+      {name:"OULD TRIANGLE",address:"6016 12th Ave NE · Roosevelt",vibe:"Irish pub, neighborhood institution",cover:"$0 cover",perks:["Irish pub","darts","neighborhood crowd"]},
+    ],
+    live_music: [
+      {name:"THE SHOWBOX",address:"1426 1st Ave · Downtown",vibe:"legendary Seattle venue, Nirvana played here",cover:"$15-40",perks:["Seattle legend","great acoustics","1st Ave icon"]},
+      {name:"NEUMOS",address:"925 E Pike St · Capitol Hill",vibe:"indie rock Capitol Hill institution",cover:"$10-25",perks:["indie rock","Capitol Hill icon","great sound"]},
+    ],
+    rooftops: [
+      {name:"FROLIK KITCHEN + COCKTAILS",address:"1415 5th Ave · Downtown",vibe:"downtown Seattle rooftop, mountain views",cover:"$0 cover",perks:["mountain views","craft cocktails","hotel bar"]},
+    ]
+  },
+  "Atlanta": {
+    bars: [
+      {name:"MANUEL'S TAVERN",address:"602 N Highland Ave NE · Poncey-Highland",vibe:"Atlanta political bar since 1956, legendary",cover:"$0 cover",perks:["Atlanta institution","political history","neighborhood"]},
+      {name:"JOYSTICK GAMEBAR",address:"197 Edgewood Ave SE · Old Fourth Ward",vibe:"arcade bar, classic games and craft cocktails",cover:"$0 cover",perks:["free arcade games","craft cocktails","fun crowd"]},
+    ],
+    rooftops: [
+      {name:"SKY LOUNGE AT SUGAR",address:"3065 Peachtree Rd NE · Buckhead",vibe:"Buckhead skyline views, upscale crowd",cover:"$0 cover",perks:["Buckhead views","upscale","craft cocktails"]},
+      {name:"VENTANAS ROOFTOP",address:"201 17th St NW · Midtown",vibe:"Midtown Atlanta skyline, stunning views",cover:"$0 cover",perks:["skyline views","cocktails","stunning"]},
+    ],
+    clubs: [
+      {name:"BELIEVE MUSIC HALL",address:"200 Peachtree St NE · Downtown",vibe:"massive Downtown Atlanta nightclub",cover:"$20-30",perks:["massive venue","top DJs","downtown"]},
+      {name:"OPERA NIGHTCLUB",address:"1150 Crescent Ave NE · Midtown",vibe:"Atlanta's premier nightclub, celebrity DJs",cover:"$20-40",perks:["celebrity DJs","upscale","multiple levels"]},
+    ]
+  },
+  "San Francisco": {
+    bars: [
+      {name:"VESUVIO CAFE",address:"255 Columbus Ave · North Beach",vibe:"Beat Generation bar, Jack Kerouac drank here",cover:"$0 cover",perks:["Beat Generation history","literary crowd","eclectic"]},
+      {name:"ZEITGEIST",address:"199 Valencia St · Mission",vibe:"massive outdoor patio, biker bar, no attitude",cover:"$0 cover",perks:["huge patio","cheap pitchers","no attitude"]},
+      {name:"TRICK DOG",address:"3010 20th St · Mission",vibe:"creative cocktail bar, rotating themed menus",cover:"$0 cover",perks:["themed cocktail menus","creative drinks","Mission"]},
+    ],
+    rooftops: [
+      {name:"TOP OF THE MARK",address:"999 California St · Nob Hill",vibe:"legendary 19th floor views, SF institution",cover:"$0 cover",perks:["19th floor","360° views","SF legend"]},
+      {name:"CHARMAINE'S ROOFTOP BAR",address:"45 McAllister St · Civic Center",vibe:"city hall views, lively craft cocktail crowd",cover:"$0 cover",perks:["City Hall views","craft cocktails","fun crowd"]},
+    ],
+    clubs: [
+      {name:"THE WARFIELD",address:"982 Market St · SoMa",vibe:"legendary concert venue with club nights",cover:"$20-40",perks:["legendary venue","concert & club","SoMa"]},
+      {name:"AUDIO SF",address:"316 11th St · SoMa",vibe:"underground electronic music club",cover:"$15-25",perks:["underground techno","SoMa","serious dancers"]},
+    ]
+  }
+};
+
+const POPPING = {
+  'New York':[
+    {name:'ATTABOY',meta:'Lower East Side · Cocktail Bar',heat:92,count:34,deal:true},
+    {name:'HOUSE OF YES',meta:'Bushwick · Club',heat:88,count:28,deal:false},
+    {name:'230 FIFTH ROOFTOP',meta:'Flatiron · Rooftop',heat:85,count:41,deal:true},
+    {name:'PIANOS',meta:'Lower East Side · Bar',heat:79,count:22,deal:false},
+    {name:'VILLAGE VANGUARD',meta:'West Village · Jazz',heat:74,count:18,deal:false},
+  ],
+  'Nashville':[
+    {name:'TOOTSIES ORCHID LOUNGE',meta:'Broadway · Honky Tonk',heat:97,count:62,deal:true},
+    {name:'ASSEMBLY FOOD HALL ROOFTOP',meta:'Downtown · Rooftop',heat:88,count:44,deal:false},
+    {name:'ASCEND NIGHTCLUB',meta:'The Gulch · Club',heat:82,count:31,deal:true},
+    {name:'STATION INN',meta:'The Gulch · Bluegrass',heat:76,count:19,deal:false},
+    {name:'L.A. JACKSON ROOFTOP',meta:'The Gulch · Rooftop',heat:71,count:24,deal:false},
+  ],
+  'Austin':[
+    {name:"STUBB'S WALLER BEACH",meta:'Red River · Live Music',heat:94,count:57,deal:true},
+    {name:'CEDAR STREET COURTYARD',meta:'4th Street · Club',heat:86,count:38,deal:false},
+    {name:'HOLE IN THE WALL',meta:'The Drag · Dive Bar',heat:78,count:21,deal:true},
+    {name:'BANGERS SAUSAGE HOUSE',meta:'Rainey Street · Bar',heat:74,count:33,deal:false},
+    {name:'HALF STEP',meta:'Rainey Street · Cocktail Bar',heat:69,count:16,deal:false},
+  ],
+  'Chicago':[
+    {name:'THE VIOLET HOUR',meta:'Wicker Park · Cocktail Bar',heat:91,count:29,deal:true},
+    {name:'SOUND-BAR',meta:'River North · Club',heat:85,count:43,deal:false},
+    {name:"CINDY'S ROOFTOP",meta:'The Loop · Rooftop',heat:80,count:37,deal:true},
+    {name:'THE GREEN MILL',meta:'Uptown · Jazz',heat:73,count:14,deal:false},
+    {name:'SMART BAR',meta:'Wrigleyville · Club',heat:68,count:22,deal:false},
+  ],
+  'Miami':[
+    {name:'E11EVEN MIAMI',meta:'Downtown · Club',heat:96,count:71,deal:false},
+    {name:'SUGAR ROOFTOP',meta:'Brickell · Rooftop',heat:89,count:48,deal:true},
+    {name:'LAGNIAPPE',meta:'Wynwood · Wine Bar',heat:82,count:31,deal:true},
+    {name:'LIV MIAMI',meta:'Miami Beach · Club',heat:78,count:55,deal:false},
+    {name:'GRAMPS',meta:'Wynwood · Bar',heat:71,count:26,deal:false},
+  ],
+  'Boston':[
+    {name:'ROYALE BOSTON',meta:'Theater District · Club',heat:87,count:39,deal:true},
+    {name:'PARADISE ROCK CLUB',meta:'Allston · Live Music',heat:81,count:24,deal:false},
+    {name:'LOOKOUT ROOFTOP BAR',meta:'Downtown · Rooftop',heat:76,count:32,deal:true},
+    {name:'HONG KONG RESTAURANT',meta:'Cambridge · Bar',heat:71,count:18,deal:false},
+    {name:'BLEACHER BAR',meta:'Fenway · Bar',heat:65,count:21,deal:false},
+  ],
+  'Los Angeles':[
+    {name:'PERCH LA',meta:'Downtown · Rooftop',heat:90,count:44,deal:true},
+    {name:'AVALON HOLLYWOOD',meta:'Hollywood · Club',heat:84,count:38,deal:false},
+    {name:'THE VARNISH',meta:'Downtown · Cocktail Bar',heat:78,count:19,deal:true},
+    {name:"CLIFTON'S REPUBLIC",meta:'Downtown · Bar',heat:72,count:27,deal:false},
+    {name:'THE DRESDEN',meta:'Los Feliz · Jazz Bar',heat:66,count:15,deal:false},
+  ],
+  'Denver':[
+    {name:'VIEWHOUSE BALLPARK',meta:'LoDo · Rooftop',heat:85,count:33,deal:true},
+    {name:'THE BLUEBIRD THEATER',meta:'Capitol Hill · Live Music',heat:79,count:21,deal:false},
+    {name:'FALLING ROCK TAP HOUSE',meta:'LoDo · Bar',heat:72,count:18,deal:true},
+    {name:'CERVANTES MASTERPIECE',meta:'Five Points · Live Music',heat:67,count:14,deal:false},
+    {name:"MY BROTHER'S BAR",meta:"Lower Highlands · Bar",heat:61,count:11,deal:false},
+  ],
+  'New Orleans':[
+    {name:"TIPITINA'S",meta:'Uptown · Live Music',heat:93,count:52,deal:true},
+    {name:'CAROUSEL BAR',meta:'French Quarter · Bar',heat:87,count:41,deal:false},
+    {name:'REPUBLIC NEW ORLEANS',meta:'Warehouse District · Club',heat:81,count:35,deal:true},
+    {name:'SNUG HARBOR JAZZ BISTRO',meta:'Marigny · Jazz',heat:75,count:22,deal:false},
+    {name:'BACCHANAL FINE WINE',meta:'Bywater · Wine Bar',heat:68,count:17,deal:false},
+  ],
+  'Seattle':[
+    {name:'THE SHOWBOX',meta:'Downtown · Live Music',heat:86,count:31,deal:true},
+    {name:'NEUMOS',meta:'Capitol Hill · Live Music',heat:79,count:24,deal:false},
+    {name:'THE PINE BOX',meta:'Capitol Hill · Bar',heat:72,count:18,deal:true},
+    {name:'FROLIK KITCHEN + COCKTAILS',meta:'Downtown · Rooftop',heat:67,count:22,deal:false},
+    {name:'CANNON',meta:'Capitol Hill · Cocktail Bar',heat:61,count:13,deal:false},
+  ],
+  'Atlanta':[
+    {name:'OPERA NIGHTCLUB',meta:'Midtown · Club',heat:88,count:46,deal:true},
+    {name:'VENTANAS ROOFTOP',meta:'Midtown · Rooftop',heat:82,count:37,deal:false},
+    {name:'BELIEVE MUSIC HALL',meta:'Downtown · Club',heat:76,count:29,deal:true},
+    {name:'JOYSTICK GAMEBAR',meta:'Old Fourth Ward · Bar',heat:70,count:21,deal:false},
+    {name:"MANUEL'S TAVERN",meta:'Poncey-Highland · Bar',heat:63,count:14,deal:false},
+  ],
+  'San Francisco':[
+    {name:'TOP OF THE MARK',meta:'Nob Hill · Rooftop',heat:88,count:34,deal:true},
+    {name:'THE WARFIELD',meta:'SoMa · Club',heat:82,count:28,deal:false},
+    {name:'TRICK DOG',meta:'Mission · Cocktail Bar',heat:76,count:19,deal:true},
+    {name:'VESUVIO CAFE',meta:'North Beach · Bar',heat:69,count:22,deal:false},
+    {name:'AUDIO SF',meta:'SoMa · Club',heat:63,count:16,deal:false},
+  ],
+};
+
+// ── MOOD DATA ──
+var MOOD_PROMPTS = {
+  lowkey:   'chill dive bar or cocktail bar, quiet conversation, no dancing, neighborhood vibe, 2 people',
+  turnup:   'bar hop then nightclub, dancing, loud, late night, high energy, big group',
+  romantic: 'intimate cocktail bar, quiet, date night, craft drinks, no loud music, 2 people',
+  chaotic:  'surprise route, mix of dive bar and rooftop and club, anything goes, unpredictable, 4 people',
+  cultured: 'live music venue, jazz bar or blues, authentic, great sound, local artists, 4 people',
+  budget:   'dive bars only, cheap drinks, no cover charge, maximum fun minimum spend, 4 people',
+  bougie:   'rooftop bar, craft cocktails, upscale crowd, skyline views, 4 people',
+  birthday: 'bar crawl for large birthday group, 8 people, multiple bars, shots, dancing, celebration'
+};
+
+// ── APP STATE ──
+var plan = null;
+var voters = ['You'];
+var myVotes = {};
+var selectedMood = null;
+
+// ── NAV ──
+function goHome() {
+  showPage('plan');
+  document.getElementById('back-btn').style.display = 'none';
+}
+function showPage(id) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  document.getElementById(id + '-page').classList.add('active');
+  window.scrollTo(0, 0);
+  document.getElementById('back-btn').style.display = id === 'plan' ? 'none' : 'inline-block';
+}
+
+// ── MODE TOGGLE ──
+function setMode(mode) {
+  var isPrompt = mode === 'prompt';
+  document.getElementById('btn-prompt').classList.toggle('active', isPrompt);
+  document.getElementById('btn-mood').classList.toggle('active', !isPrompt);
+  document.getElementById('prompt-section').style.display = isPrompt ? 'block' : 'none';
+  document.getElementById('examples-row').style.display = isPrompt ? 'flex' : 'none';
+  document.getElementById('mood-section').style.display = isPrompt ? 'none' : 'block';
+  document.getElementById('results-area').innerHTML = '';
+}
+
+// ── MOOD PLANNER ──
+function pickMood(el) {
+  var cards = document.querySelectorAll('.mood-card');
+  for (var i = 0; i < cards.length; i++) cards[i].classList.remove('sel');
+  el.classList.add('sel');
+  selectedMood = el.getAttribute('data-mood');
+  document.getElementById('mood-go').style.display = 'block';
+}
+function planByMood() {
+  if (!selectedMood) return;
+  var city = document.getElementById('mood-city').value;
+  var prompt = city + ' tonight ' + MOOD_PROMPTS[selectedMood];
+  setMode('prompt');
+  document.getElementById('ni').value = prompt;
+  planNight();
+}
+
+// ── WHATS POPPING ──
+function renderPopping() {
+  var city = document.getElementById('pop-city-sel').value;
+  var data = POPPING[city] || POPPING['New York'];
+  var h = new Date().getHours();
+  var d = new Date().getDay();
+  var isWeekend = d === 0 || d === 5 || d === 6;
+  var mult = (h >= 21 || h < 2) ? (isWeekend ? 1.3 : 1.1) : (h >= 18 ? 1.0 : 0.65);
+  var html = '';
+  for (var i = 0; i < data.length; i++) {
+    var v = data[i];
+    var liveCount = Math.round(v.count * mult * (0.85 + Math.random() * 0.3));
+    var liveHeat = Math.min(99, Math.round(v.heat * (0.9 + Math.random() * 0.2)));
+    var dealBadge = v.deal ? ' <span style="color:#FF4D6D">&#9889; Flash deal</span>' : '';
+    html += '<div class="pop-item" onclick="planFromPopping(' + "'" + city.replace(/'/g, '') + "','" + v.name.replace(/'/g, '') + "'" + ')">';
+    html += '<div class="pop-rank">' + (i+1) + '</div>';
+    html += '<div class="pop-info">';
+    html += '<div class="pop-name">' + v.name + '</div>';
+    html += '<div class="pop-meta">' + v.meta + dealBadge + '</div>';
+    html += '</div>';
+    html += '<div class="pop-right">';
+    html += '<div class="pop-bar-wrap"><div class="pop-bar-fill" style="width:' + liveHeat + '%"></div></div>';
+    html += '<div class="pop-count">' + liveCount + ' routes tonight</div>';
+    html += '</div></div>';
+  }
+  document.getElementById('pop-list').innerHTML = html;
+}
+function planFromPopping(city, name) {
+  setMode('prompt');
+  document.getElementById('ni').value = city + ' tonight, start at ' + name + ' then continue the night';
+  planNight();
+}
+
+// ── SHUFFLE ──
+function smartShuffle(arr) {
+  var seed = Date.now() + Math.random() * 10000;
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.abs(Math.floor(Math.sin(seed * (i + 1)) * 100000)) % (i + 1);
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+// ── DETECTION ──
+function detectCity(t) {
+  t = t.toLowerCase();
+  if (t.indexOf('nashville') >= 0 || t.indexOf('honky tonk') >= 0) return 'Nashville';
+  if (t.indexOf('austin') >= 0 || t.indexOf('rainey') >= 0) return 'Austin';
+  if (t.indexOf('chicago') >= 0 || t.indexOf('wicker park') >= 0 || t.indexOf('river north') >= 0) return 'Chicago';
+  if (t.indexOf('miami') >= 0 || t.indexOf('wynwood') >= 0 || t.indexOf('south beach') >= 0) return 'Miami';
+  if (t.indexOf('boston') >= 0 || t.indexOf('fenway') >= 0 || t.indexOf('cambridge') >= 0) return 'Boston';
+  if (t.indexOf('los angeles') >= 0 || t.indexOf('silver lake') >= 0 || t.indexOf('weho') >= 0) return 'Los Angeles';
+  if (t.indexOf('denver') >= 0 || t.indexOf('lodo') >= 0 || t.indexOf('rino') >= 0) return 'Denver';
+  if (t.indexOf('new orleans') >= 0 || t.indexOf('nola') >= 0 || t.indexOf('frenchmen') >= 0) return 'New Orleans';
+  if (t.indexOf('seattle') >= 0 || t.indexOf('belltown') >= 0) return 'Seattle';
+  if (t.indexOf('atlanta') >= 0 || t.indexOf('buckhead') >= 0) return 'Atlanta';
+  if (t.indexOf('san francisco') >= 0 || t.indexOf('mission district') >= 0) return 'San Francisco';
+  return 'New York';
+}
+function detectNeighborhood(t) {
+  t = t.toLowerCase();
+  var map = [
+    ['west village','West Village'],['east village','East Village'],
+    ['lower east side','Lower East Side'],['williamsburg','Williamsburg'],
+    ['bushwick','Bushwick'],["hell's kitchen","Hell's Kitchen"],
+    ['midtown','Midtown'],['chelsea','Chelsea'],['upper east side','Upper East Side'],
+    ['upper west side','Upper West Side'],['red hook','Red Hook'],
+    ['rainey street','Rainey Street'],['south congress','South Congress'],
+    ['east austin','East Austin'],['the gulch','The Gulch'],
+    ['east nashville','East Nashville'],['wicker park','Wicker Park'],
+    ['river north','River North'],['logan square','Logan Square'],
+    ['wynwood','Wynwood'],['south beach','South Beach'],['brickell','Brickell'],
+    ['allston','Allston'],['back bay','Back Bay'],['silver lake','Silver Lake'],
+    ['los feliz','Los Feliz'],['mission','Mission'],['north beach','North Beach']
+  ];
+  for (var i = 0; i < map.length; i++) {
+    if (t.indexOf(map[i][0]) >= 0) return map[i][1];
+  }
+  return null;
+}
+function detectStartTime(t) {
+  t = t.toLowerCase();
+  var m = t.match(/(\d{1,2}):(\d{2})\s*(am|pm)/i);
+  if (!m) m = t.match(/(\d{1,2})\s*(am|pm)/i);
+  if (m) {
+    var h = parseInt(m[1]);
+    var mins = 0;
+    var mer = (m[3] || m[2] || 'pm').toLowerCase();
+    if (m[2] && m[2].length === 2 && m[2] !== 'am' && m[2] !== 'pm') mins = parseInt(m[2]);
+    return h + ':' + (mins < 10 ? '0' + mins : mins) + ' ' + mer.toUpperCase();
+  }
+  return null;
+}
+function addMins(timeStr, mins) {
+  var m = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/);
+  if (!m) return timeStr;
+  var h = parseInt(m[1]);
+  var min = parseInt(m[2]);
+  var mer = m[3];
+  var total = (h % 12) * 60 + min + (mer === 'PM' ? 720 : 0) + mins;
+  var nh = Math.floor(total / 60) % 24;
+  var nm = total % 60;
+  var nmr = nh >= 12 ? 'PM' : 'AM';
+  var dh = nh > 12 ? nh - 12 : (nh === 0 ? 12 : nh);
+  return dh + ':' + (nm < 10 ? '0' + nm : nm) + ' ' + nmr;
+}
+function detectVenueTypes(t, chips) {
+  t = (t + ' ' + chips).toLowerCase();
+  var types = [];
+  if (t.indexOf('rooftop') >= 0) types.push('rooftops');
+  if (t.indexOf('club') >= 0 || t.indexOf('danc') >= 0 || t.indexOf('late night') >= 0) types.push('clubs');
+  if (t.indexOf('live music') >= 0 || t.indexOf('jazz') >= 0 || t.indexOf('blues') >= 0 || t.indexOf('honky tonk') >= 0) types.push('live_music');
+  if (t.indexOf('dive') >= 0 || t.indexOf('cheap') >= 0 || t.indexOf('broke') >= 0) types.push('dive_bars');
+  if (t.indexOf('cocktail') >= 0 || t.indexOf('speakeasy') >= 0 || t.indexOf('bougie') >= 0) types.push('cocktail_bars');
+  if (types.length === 0 || t.indexOf('bar hop') >= 0 || t.indexOf('pregame') >= 0) types.push('bars');
+  return types;
+}
+
+// ── BUILD ROUTE ──
+function buildRoute(city, venueTypes, prompt) {
+  var cityData = VENUES[city] || VENUES['New York'];
+  var allTypes = ['bars','rooftops','clubs','dive_bars','live_music','cocktail_bars'];
+  var stopLabels = ['Pregame','Main Stop','Late Night'];
+  var walkOptions = ['4 min walk','5 min walk','6 min walk','7 min walk','8 min walk','10 min walk','12 min walk'];
+  var dealOptions = ['2-for-1 drinks til 9pm','free entry before 10pm','$5 cocktails til 9:30pm','half-price beers til 9pm','2-for-1 cocktails'];
+  var startTime = detectStartTime(prompt) || '8:30 PM';
+  var times = [startTime, addMins(startTime, 90), addMins(startTime, 210)];
+  var neighborhood = detectNeighborhood(prompt);
+  var pool = [];
+  var i, vt;
+  for (i = 0; i < venueTypes.length; i++) {
+    vt = venueTypes[i];
+    if (cityData[vt]) {
+      for (var k = 0; k < cityData[vt].length; k++) {
+        var v = cityData[vt][k];
+        pool.push({name:v.name,address:v.address,vibe:v.vibe,cover:v.cover,perks:v.perks,_type:vt});
+      }
+    }
+  }
+  for (i = 0; i < allTypes.length; i++) {
+    vt = allTypes[i];
+    if (venueTypes.indexOf(vt) < 0 && cityData[vt]) {
+      for (var k2 = 0; k2 < cityData[vt].length; k2++) {
+        var v2 = cityData[vt][k2];
+        pool.push({name:v2.name,address:v2.address,vibe:v2.vibe,cover:v2.cover,perks:v2.perks,_type:vt});
+      }
+    }
+  }
+  if (neighborhood) {
+    var nbPool = [];
+    var restPool = [];
+    var nb = neighborhood.toLowerCase();
+    for (i = 0; i < pool.length; i++) {
+      if (pool[i].address && pool[i].address.toLowerCase().indexOf(nb) >= 0) nbPool.push(pool[i]);
+      else restPool.push(pool[i]);
+    }
+    pool = nbPool.concat(smartShuffle(restPool));
+  } else {
+    pool = smartShuffle(pool);
+  }
+  var chosen = [];
+  var seen = {};
+  for (i = 0; i < pool.length && chosen.length < 3; i++) {
+    if (!seen[pool[i].name]) { seen[pool[i].name] = true; chosen.push(pool[i]); }
+  }
+  var dealIdx = Math.floor(Math.random() * 3);
+  var stops = [];
+  for (i = 0; i < chosen.length; i++) {
+    var c = chosen[i];
+    var typeName = c._type.replace(/_/g,' ').replace(/\w/g, function(ch) { return ch.toUpperCase(); });
+    stops.push({
+      time: times[i], type: stopLabels[i], venue_type: typeName,
+      name: c.name, address: c.address, vibe: c.vibe, cover: c.cover, perks: c.perks,
+      deal: i === dealIdx ? dealOptions[Math.floor(Math.random() * dealOptions.length)] : null,
+      walk_to_next: i < 2 ? walkOptions[Math.floor(Math.random() * walkOptions.length)] : null
+    });
+  }
+  return { stops: stops };
+}
+
+// ── PLAN NIGHT ──
+function fillEx(txt) {
+  setMode('prompt');
+  document.getElementById('ni').value = txt;
+  document.getElementById('ni').scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(planNight, 200);
+}
+function toggleChip(el) { el.classList.toggle('on'); }
+function planNight() {
+  var raw = document.getElementById('ni').value.trim();
+  if (!raw) return;
+  var chips = '';
+  var chipEls = document.querySelectorAll('.chip.on');
+  for (var i = 0; i < chipEls.length; i++) chips += ' ' + chipEls[i].textContent;
+  var btn = document.getElementById('plan-btn');
+  btn.disabled = true; btn.textContent = 'Planning...';
+  var area = document.getElementById('results-area');
+  area.innerHTML = '<div class="thinking"><div><div class="dots"><span></span><span></span><span></span></div>'
+    + '<div class="t-step active" id="ts1">&rarr; Reading your time and neighborhood...</div>'
+    + '<div class="t-step" id="ts2">&rarr; Filtering 155 venues to match...</div>'
+    + '<div class="t-step" id="ts3">&rarr; Prioritising your area...</div>'
+    + '<div class="t-step" id="ts4">&rarr; Building your route...</div>'
+    + '</div></div>';
+  var steps = [0,400,800,1200];
+  for (var s = 0; s < steps.length; s++) {
+    (function(idx) {
+      setTimeout(function() {
+        if (idx > 0) { var prev = document.getElementById('ts'+idx); if(prev) prev.className='t-step done'; }
+        var cur = document.getElementById('ts'+(idx+1)); if(cur) cur.className='t-step active';
+      }, steps[idx]);
+    })(s);
+  }
+  setTimeout(function() {
+    var city = detectCity(raw);
+    var vTypes = detectVenueTypes(raw, chips);
+    var nb = detectNeighborhood(raw);
+    var st = detectStartTime(raw);
+    plan = buildRoute(city, vTypes, raw);
+    renderPlan(city, nb, st);
+    btn.disabled = false; btn.textContent = 'Plan it →';
+  }, 1700);
+}
+function renderPlan(city, nb, st) {
+  var ctx = [city, nb, st].filter(Boolean).join(' · ');
+  var html = '<div class="results-header">'
+    + '<span class="results-lbl">Your route · ' + ctx + '</span>'
+    + '<button class="vote-cta" onclick="openModal()">Vote with group →</button>'
+    + '</div>';
+  for (var i = 0; i < plan.stops.length; i++) {
+    var s = plan.stops[i];
+    var perksHtml = '';
+    for (var p = 0; p < s.perks.length; p++) perksHtml += '<span class="bdg">' + s.perks[p] + '</span>';
+    var dealHtml = s.deal ? '<span class="bdg bdg-deal">&#9889; Flash deal: ' + s.deal + '</span>' : '';
+    var lineHtml = i < plan.stops.length - 1 ? '<div class="stop-line"></div>' : '';
+    html += '<div class="stop" style="animation-delay:' + (i * 0.1) + 's">'
+      + '<div class="stop-left">'
+      + '<div class="stop-time">' + s.time.replace(' ', '<br>') + '</div>'
+      + '<div class="stop-dot"></div>' + lineHtml
+      + '</div>'
+      + '<div style="flex:1">'
+      + '<div class="stop-tag">' + s.type + ' · ' + s.venue_type + '</div>'
+      + '<div class="stop-name">' + s.name + '</div>'
+      + '<div class="stop-address">' + s.address + '</div>'
+      + '<div class="stop-vibe">' + s.vibe + '</div>'
+      + '<div class="badges"><span class="bdg">' + s.cover + '</span>' + perksHtml + dealHtml + '</div>'
+      + '</div></div>';
+    if (s.walk_to_next) html += '<div class="walk">' + s.walk_to_next + '</div>';
+  }
+  document.getElementById('results-area').innerHTML = html;
+  document.getElementById('results-area').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── MODAL ──
+function openModal() { if (!plan) return; renderVoterList(); document.getElementById('share-modal').classList.add('open'); }
+function closeModal() { document.getElementById('share-modal').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target === document.getElementById('share-modal')) closeModal(); }
+function renderVoterList() {
+  var html = '';
+  for (var i = 0; i < voters.length; i++) {
+    html += '<div class="vrow"><span>' + voters[i] + '</span>'
+      + '<span class="' + (i === 0 ? 'vrow-c' : 'vrow-w') + '">' + (i === 0 ? 'creator' : 'waiting') + '</span></div>';
+  }
+  document.getElementById('voter-list').innerHTML = html;
+}
+function addVoter() {
+  var inp = document.getElementById('add-inp');
+  var name = inp.value.trim();
+  if (!name || voters.indexOf(name) >= 0 || voters.length >= 8) return;
+  voters.push(name); inp.value = ''; renderVoterList();
+}
+// add-inp listener moved to DOMContentLoaded
+function copyLink() {
+  navigator.clipboard.writeText('https://tab.app/vote/plan-tonight').catch(function(){});
+  var b = document.getElementById('copy-btn-m'); b.textContent = 'Copied!';
+  setTimeout(function() { b.textContent = 'Copy'; }, 1500);
+}
+function launchVote() { closeModal(); buildVotePage(); showPage('vote'); }
+
+// ── VOTE PAGE ──
+function buildVotePage() {
+  myVotes = {};
+  var others = voters.filter(function(v) { return v !== 'You'; });
+  document.getElementById('vote-sub').textContent = others.length
+    ? others.join(', ') + (others.length === 1 ? ' is' : ' are') + ' also voting. Tap yes or no on each stop.'
+    : 'Tap yes or no on each stop. Share the link so your crew can vote too.';
+  var html = '';
+  for (var i = 0; i < plan.stops.length; i++) {
+    var s = plan.stops[i];
+    var dealSpan = s.deal ? ' <span class="vc-deal">&#9889; Flash deal</span>' : '';
+    html += '<div class="vc" id="vc-' + i + '">'
+      + '<div class="vc-top">'
+      + '<div><div class="vc-tag">' + s.venue_type + ' · ' + s.time + '</div>'
+      + '<div class="vc-name">' + s.name + '</div>'
+      + '<div class="vc-meta">' + s.address + ' · ' + s.cover + dealSpan + '</div></div>'
+      + '<div class="vbtns">'
+      + '<button class="vb vb-y" id="y-' + i + '" onclick="castVote(' + i + ','yes')">&#10003;</button>'
+      + '<button class="vb vb-n" id="n-' + i + '" onclick="castVote(' + i + ','no')">&#10005;</button>'
+      + '</div></div>'
+      + '<div class="live-bar" id="lb-' + i + '">'
+      + '<div class="bar-labels"><span id="bl-y-' + i + '">0 yes</span><span id="bl-p-' + i + '">0%</span></div>'
+      + '<div class="bar-track"><div class="bar-fill" id="bf-' + i + '" style="width:0%"></div></div>'
+      + '<div class="pills" id="pills-' + i + '"></div>'
+      + '</div></div>';
+  }
+  document.getElementById('vote-cards').innerHTML = html;
+}
+function castVote(idx, choice) {
+  myVotes[idx] = choice;
+  document.getElementById('y-' + idx).className = 'vb vb-y' + (choice === 'yes' ? ' yes' : '');
+  document.getElementById('n-' + idx).className  = 'vb vb-n' + (choice === 'no'  ? ' no'  : '');
+  var myName = document.getElementById('voter-name').value.trim() || 'You';
+  var others = voters.filter(function(v) { return v !== 'You'; });
+  var all = [{name: myName, vote: choice}];
+  for (var i = 0; i < others.length; i++) all.push({name: others[i], vote: Math.random() > 0.35 ? 'yes' : 'no'});
+  var yesN = 0;
+  for (var j = 0; j < all.length; j++) if (all[j].vote === 'yes') yesN++;
+  var pct = Math.round(yesN / all.length * 100);
+  document.getElementById('lb-' + idx).style.display = 'block';
+  document.getElementById('bl-y-' + idx).textContent = yesN + ' yes';
+  document.getElementById('bl-p-' + idx).textContent = pct + '%';
+  document.getElementById('bf-' + idx).style.width = pct + '%';
+  var pillsHtml = '';
+  for (var k = 0; k < all.length; k++) {
+    pillsHtml += '<span class="pill ' + (all[k].vote === 'yes' ? 'pill-y' : 'pill-n') + '">'
+      + all[k].name + ' ' + (all[k].vote === 'yes' ? '&#10003;' : '&#10005;') + '</span>';
+  }
+  document.getElementById('pills-' + idx).innerHTML = pillsHtml;
+}
+function submitVotes() {
+  var allDone = true;
+  for (var i = 0; i < plan.stops.length; i++) { if (!myVotes[i]) { allDone = false; break; } }
+  if (!allDone) {
+    var b = document.querySelector('.submit-btn');
+    b.textContent = 'Vote on every stop first';
+    setTimeout(function() { b.textContent = 'Submit my votes'; }, 1500);
+    return;
+  }
+  buildResults(); showPage('results');
+}
+
+// ── RESULTS ──
+function buildResults() {
+  var myName = document.getElementById('voter-name').value.trim() || 'You';
+  var others = voters.filter(function(v) { return v !== 'You'; });
+  var scored = [];
+  for (var i = 0; i < plan.stops.length; i++) {
+    var all = [myVotes[i]];
+    for (var j = 0; j < others.length; j++) all.push(Math.random() > 0.35 ? 'yes' : 'no');
+    var yesCount = 0;
+    for (var k = 0; k < all.length; k++) if (all[k] === 'yes') yesCount++;
+    scored.push({stop: plan.stops[i], yes: yesCount, total: all.length});
+  }
+  scored.sort(function(a,b) { return b.yes - a.yes; });
+  var w = scored[0].stop;
+  document.getElementById('rp-winner').textContent = w.name;
+  document.getElementById('rp-meta').textContent = w.address + ' · Voted #1 by ' + myName + (others.length ? ' + ' + others.join(', ') : '') + '.';
+  var html = '';
+  for (var s = 0; s < scored.length; s++) {
+    var item = scored[s];
+    var dealStr = item.stop.deal ? ' · <span style="color:#FF4D6D">&#9889; Flash deal</span>' : '';
+    html += '<div class="fs">'
+      + '<div class="fs-rank">' + (s+1) + '</div>'
+      + '<div class="fs-info">'
+      + '<div class="fs-name">' + item.stop.name + '</div>'
+      + '<div class="fs-meta">' + item.stop.address + ' · ' + item.stop.venue_type + dealStr + '</div>'
+      + '</div>'
+      + '<div class="fs-votes">' + item.yes + '/' + item.total + '</div>'
+      + '</div>';
+  }
+  document.getElementById('rp-stops').innerHTML = html;
+}
+
+// ── BOOT: wrap all DOM-dependent code in DOMContentLoaded ──
+document.addEventListener('DOMContentLoaded', function() {
+
+  // Keyboard shortcut on textarea
+  var niEl = document.getElementById('ni');
+  if (niEl) {
+    niEl.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); planNight(); }
+    });
+  }
+
+  // Enter key on add voter input
+  var addInpEl = document.getElementById('add-inp');
+  if (addInpEl) {
+    addInpEl.addEventListener('keydown', function(e) { if (e.key === 'Enter') addVoter(); });
+  }
+
+  // Init whats popping feed
+  renderPopping();
+
+  // Refresh popping every 45s to feel live
+  setInterval(renderPopping, 45000);
+
+});
+
+</script>
+</body>
+</html>
